@@ -147,17 +147,52 @@ def _project(code: str) -> dict:
     # Each stack gets a heading. With only a blank line between them, a model
     # read blocks lying beside an empty start as if they were inside it
     # (22 Oct 2026).
-    tree = "\n\n".join(
-        f"Stack {number} ({'runs when Play is pressed' if stack[0]['block'] == 'start' else 'a separate stack'}):\n"
-        + render_tree([stack], assistant.specs)
+    parts = [
+        (
+            number,
+            f"Stack {number} ({'runs when Play is pressed' if stack[0]['block'] == 'start' else 'a separate stack'}):\n"
+            + render_tree([stack], assistant.specs),
+        )
         for number, stack in enumerate(stacks, start=1)
         if stack
-    )
+    ]
     return {
         "stacks": stacks,
-        "tree": tree[:MAX_TREE] or NO_BLOCKS,
+        "tree": _fit_stacks(parts, MAX_TREE) or NO_BLOCKS,
         "problems": check_tree(stacks, assistant.specs),
     }
+
+
+def _fit_stacks(parts: list[tuple[int, str]], limit: int) -> str:
+    """The stacks joined, keeping only whole stacks when they do not all fit.
+    Cutting the text at the limit used to stop in the middle of a block, and
+    the model was not told that the rest of the project was missing, so it
+    described or changed a project it had only seen part of. The stacks left
+    out are named instead, so the model can say it did not see them."""
+    tree = "\n\n".join(text for _number, text in parts)
+    if len(tree) <= limit:
+        return tree
+    # Room for the note about the stacks left out.
+    budget = limit - 200
+    shown: list[str] = []
+    used = 0
+    for _number, text in parts:
+        extra = len(text) + (2 if shown else 0)
+        if used + extra > budget:
+            break
+        shown.append(text)
+        used += extra
+    cut_short = ""
+    if not shown:
+        # The first stack alone is too long, so it is cut at a line break.
+        shown = [_fit(parts[0][1], budget)]
+        cut_short = f"Stack {parts[0][0]} is cut short. "
+    left = [number for number, _text in parts[len(shown) if not cut_short else 1:]]
+    if left:
+        names = f"Stack {left[0]}" if len(left) == 1 else f"Stacks {left[0]} to {left[-1]}"
+        cut_short += f"{names} {'is' if len(left) == 1 else 'are'} left out. "
+    note = f"({cut_short}The project is too long to show in full, so do not guess what is missing.)"
+    return "\n\n".join(shown) + "\n\n" + note
 
 
 NO_BLOCKS = "(no blocks yet)"

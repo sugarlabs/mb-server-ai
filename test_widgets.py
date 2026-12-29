@@ -616,3 +616,37 @@ def test_edits_put_song_settings_in_every_voice_and_name_actions_plainly(monkeyp
     system = unwrapped(model.calls[0][0])
     assert "goes at the top of every start block" in system
     assert "never jokes, initials or made-up names" in system
+
+
+def test_a_long_project_keeps_whole_stacks_and_says_what_is_left_out() -> None:
+    parts = [(number, f"Stack {number} (a separate stack):\n" + "note\n" * 40) for number in range(1, 6)]
+    tree = widgets._fit_stacks(parts, 700)
+    assert len(tree) <= 700
+    # Every stack shown is whole, never cut in the middle of a block.
+    shown = [text for _number, text in parts if text in tree]
+    assert shown and tree.startswith("\n\n".join(shown))
+    assert f"Stacks {len(shown) + 1} to 5 are left out." in tree
+
+
+def test_a_short_project_is_shown_in_full() -> None:
+    parts = [(1, "Stack 1 (runs when Play is pressed):\nstart"), (3, "Stack 3 (a separate stack):\naction")]
+    assert widgets._fit_stacks(parts, 700) == "\n\n".join(text for _number, text in parts)
+
+
+def test_one_stack_too_long_is_cut_at_a_line_break() -> None:
+    parts = [(1, "Stack 1 (runs when Play is pressed):\n" + "note\n" * 400), (2, "Stack 2 (a separate stack):\nx")]
+    tree = widgets._fit_stacks(parts, 700)
+    assert len(tree) <= 700
+    assert "Stack 1 is cut short. Stack 2 is left out." in tree
+    assert "\nnote\n\n(" in tree
+
+
+def test_the_model_is_told_when_stacks_are_left_out(fake, monkeypatch) -> None:
+    monkeypatch.setattr(widgets, "MAX_TREE", 400)
+    stacks = [[{"block": "start", "clamps": [[NOTE] * 3]}]] + [
+        [{"block": "action", "args": [f"chorus{n}"], "clamps": [[NOTE] * 3]}] for n in range(4)
+    ]
+    reply = post("/projectcode", {"code": json.dumps(build_project(stacks, SPECS))})
+    assert reply.status_code == 200
+    text = fake.calls[0][1][0]["text"]
+    assert "left out" in text and "do not guess what is missing" in text
