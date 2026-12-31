@@ -2242,7 +2242,7 @@
     [
      "drumname",
      {
-      "value": "floor tom tom"
+      "value": "floor tom"
      }
     ],
     0,
@@ -12681,7 +12681,7 @@
   "beginner": false,
   "deprecated": false,
   "hidden": false,
-  "help": "",
+  "help": "The Pitch block returns the strongest frequency, in hertz, detected by the microphone.",
   "dockTypes": [
    "numberout"
   ],
@@ -14032,11 +14032,13 @@
    "synth",
    "volume"
   ],
-  "clampLabels": [],
-  "flowType": null,
+  "clampLabels": [
+   ""
+  ],
+  "flowType": "flow",
   "palette": "volume",
   "file": "VolumeBlocks.js",
-  "base": "FlowBlock",
+  "base": "FlowClampBlock",
   "beginner": false,
   "deprecated": false,
   "hidden": true,
@@ -14045,6 +14047,7 @@
    "out",
    "textin",
    "numberin",
+   "in",
    "in"
   ],
   "defaults": [
@@ -14535,6 +14538,30 @@
   "deprecated": false,
   "hidden": false,
   "help": "The Custom mode block opens a tool to explore musical mode (the spacing of the notes in a scale).",
+  "dockTypes": [
+   "unavailable",
+   "in",
+   "unavailable"
+  ],
+  "defaults": [],
+  "searchTerms": [],
+  "shortcutFor": null
+ },
+ {
+  "name": "chordbuilder",
+  "label": "chord progression",
+  "argLabels": [],
+  "clampLabels": [
+   ""
+  ],
+  "flowType": "flow",
+  "palette": "widgets",
+  "file": "WidgetBlocks.js",
+  "base": "StackClampBlock",
+  "beginner": true,
+  "deprecated": false,
+  "hidden": false,
+  "help": "The Chord progression block opens a tool to explore diatonic chords and build musical progressions.",
   "dockTypes": [
    "unavailable",
    "in",

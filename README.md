@@ -139,6 +139,9 @@ node extract_blocks.cjs ../musicblocks > data/blocks.json
 python knowledge.py ../musicblocks
 ```
 
+The data is also why the example tests can fail on a newer checkout, with errors such as
+`"setsynthvolume2" takes 2 argument(s), got 3`. Update the data, then run `pytest` again.
+
 ## License
 
 GNU Affero General Public License v3 or later, the same as Music Blocks. See `LICENSE`.
